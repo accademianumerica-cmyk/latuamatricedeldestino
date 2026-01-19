@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LA MATRICE DEL DESTINO DI ACCADEMIA NUMERICA — Selene Navarra</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --gold:#c9a24a;
+      --black:#0b0b0b;
+    }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color:#111;
+      display:flex;
+      justify-content:center;
+      padding:22px 14px 34px;
+    }
+    .wrap{ width:min(980px,100%); }
+
+    h1{
+      text-align:center;
+      margin:0 0 14px;
+      font-size:18px;
+      font-weight:950;
+      letter-spacing:.35px;
+      color: var(--gold);
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:center;
+      margin-bottom:12px;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .dateInput{
+      width: 220px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,.16);
+      outline: none;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 1px;
+      background:#fff;
+      box-shadow: 0 10px 28px rgba(0,0,0,.06);
+    }
+
+    .btnSmall{
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:950;
+      border:1px solid rgba(0,0,0,.12);
+      cursor:pointer;
+      background:#fff;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      user-select:none;
+    }
+    .btnSmall:hover{ opacity:.95; }
+    .btnSmall:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    .canvasWrap{
+      width:min(880px,100%);
+      margin:0 auto;
+      border-radius:18px;
+      overflow:hidden;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+    }
+
+    canvas{
+      width:100%;
+      height:auto;
+      display:block;
+      background:#fff;
+    }
+
+    .ctaWrap{
+      margin-top:18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+      text-align:center;
+    }
+
+    .btn{
+      display:inline-block;
+      padding:12px 18px;
+      border-radius:14px;
+      font-weight:950;
+      text-decoration:none;
+      border:1px solid rgba(0,0,0,.12);
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      transition:transform .12s ease, opacity .12s ease;
+      cursor:pointer;
+    }
+    .btn:hover{ transform:translateY(-1px); opacity:.95; }
+
+    .btnPrimary{
+      background: var(--gold);
+      color: #111;
+      border-color: rgba(201,162,74,.55);
+    }
+
+    .btnDark{
+      background: var(--black);
+      color:#fff;
+      border-color: rgba(0,0,0,.35);
+    }
+
+    .ctaText{
+      max-width: 860px;
+      font-size: 13px;
+      letter-spacing:.2px;
+      line-height:1.35;
+      font-weight:800;
+      text-transform:uppercase;
+      color:#111;
+      opacity:.92;
+    }
+
+    .hint{
+      text-align:center;
+      font-size:12px;
+      opacity:.6;
+      margin-top:8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>LA MATRICE DEL DESTINO DI ACCADEMIA NUMERICA — Selene Navarra</h1>
+
+    <div class="topbar">
+      <input
+        id="birth"
+        class="dateInput"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="gg/mm/aaaa"
+        aria-label="Inserisci la data di nascita"
+      />
+      <button class="btnSmall" id="btnPng" disabled>SCARICA LA TUA MATRICE</button>
+    </div>
+
+    <div class="canvasWrap">
+      <canvas id="canvas" width="1400" height="1400"></canvas>
+    </div>
+    <div class="hint" id="hint"></div>
+
+    <div class="ctaWrap">
+      <a class="btn btnDark" href="https://accademianumerica.com/consulenze/" target="_blank" rel="noopener">
+        CONSULENZA 1:1
+      </a>
+
+      <div class="ctaText">
+        DIVENTA UN PROFESSIONISTA CERTIFICATO IAOTH E ICAHP SECONDO LA LEGGE 4/2013 SCOPRI IL CORSO SULLA MATRICE DEL DESTINO
+      </div>
+
+      <a class="btn btnPrimary" href="https://accademianumerica.com/corso-sulla-matrice-del-destino/" target="_blank" rel="noopener">
+        ACQUISTA ORA
+      </a>
+    </div>
+  </div>
+
+<script>
+  const POS = {
+  "A": [12.76, 51.39],
+  "B": [49.6, 14.65],
+  "C": [86.34, 51.73],
+  "D": [49.38, 88.92],
+  "E": [49.6, 51.16],
+  "F": [23.3, 24.74],
+  "G": [75.91, 25.09],
+  "H": [75.68, 78.03],
+  "I": [23.19, 77.92],
+  "F1": [28.06, 29.96],
+  "F2": [32.14, 34.04],
+  "G1": [70.92, 30.53],
+  "G2": [67.06, 34.38],
+  "H1": [70.69, 72.7],
+  "H2": [66.84, 68.62],
+  "I1": [28.63, 72.93],
+  "I2": [32.48, 68.96],
+  "K": [49.6, 27.58],
+  "P": [49.38, 21.68],
+  "O": [19.78, 51.39],
+  "S": [25.34, 51.5],
+  "L": [73.53, 51.62],
+  "Q": [79.08, 51.62],
+  "L2": [61.96, 51.39],
+  "L1": [56.63, 51.16],
+  "M": [49.49, 75.77],
+  "N": [49.26, 81.77],
+  "R": [61.62, 63.41],
+  "R1": [55.61, 69.76],
+  "R2": [68.08, 57.4],
+  "t": [49.6, 38.01],
+  "s": [36.9, 51.5]
+};
+
+  function riduciSeMaggioreDi22(x){
+    x = Number(x);
+    if (x > 22){
+      const s = String(Math.trunc(x));
+      return Number(s[0]||0) + Number(s[1]||0);
+    }
+    return x;
+  }
+  function sumDigits(n){
+    return String(Math.trunc(n)).split("").reduce((a,ch)=>a + Number(ch||0),0);
+  }
+  function Rsum(){
+    const vals = Array.from(arguments);
+    return riduciSeMaggioreDi22(vals.reduce((a,v)=>a + Number(v||0), 0));
+  }
+
+  const input = document.getElementById("birth");
+  const btn = document.getElementById("btnPng");
+  const hint = document.getElementById("hint");
+  let digits = "";
+
+  function maskValue(){
+    const dd = digits.slice(0,2);
+    const mm = digits.slice(2,4);
+    const yy = digits.slice(4,8);
+
+    let out = "";
+    if(dd.length) out += dd;
+    if(digits.length >= 2) out += "/";
+    if(mm.length) out += mm;
+    if(digits.length >= 4) out += "/";
+    if(yy.length) out += yy;
+    return out;
+  }
+  function render(){
+    input.value = maskValue();
+  }
+
+  function parseDigits(){
+    if(digits.length !== 8) return null;
+    const D = parseInt(digits.slice(0,2),10);
+    const M = parseInt(digits.slice(2,4),10);
+    const Y = parseInt(digits.slice(4,8),10);
+    if(!(Y>=1000 && Y<=9999)) return null;
+    if(!(M>=1 && M<=12)) return null;
+    if(!(D>=1 && D<=31)) return null;
+    return {D:D,M:M,Y:Y};
+  }
+
+  function calcValues(){
+    const dt = parseDigits();
+    if(!dt) return null;
+
+    const A = riduciSeMaggioreDi22(dt.D);
+    const B = riduciSeMaggioreDi22(dt.M);
+    const C = riduciSeMaggioreDi22(sumDigits(dt.Y));
+
+    const Dv = Rsum(A,B,C);
+    const E = Rsum(A,B,C,Dv);
+
+    const Mv = Rsum(E,Dv);
+    const N = Rsum(Mv,Dv);
+
+    const Sv = Rsum(E,A);
+    const O = Rsum(A,Sv);
+
+    const K = Rsum(E,B);
+    const P = Rsum(B,K);
+
+    const L = Rsum(E,C);
+    const Q = Rsum(L,C);
+
+    const F = Rsum(A,B);
+    const F2 = Rsum(E,F);
+    const F1 = Rsum(F2,F);
+
+    const G = Rsum(B,C);
+    const G2 = Rsum(G,E);
+    const G1 = Rsum(G2,G);
+
+    const H = Rsum(C,Dv);
+    const H2 = Rsum(H,E);
+    const H1 = Rsum(H2,H);
+
+    const I = Rsum(Dv,A);
+    const I2 = Rsum(I,E);
+    const I1 = Rsum(I2,I);
+
+    const t = Rsum(E,K);
+    const s = Rsum(E,A,K);
+
+    const Rv = Rsum(Mv,L);
+    const R2 = Rsum(L,Rv);
+    const R1 = Rsum(Mv,Rv);
+
+    const L2 = Rsum(E,L);
+    const L1 = Rsum(L2,E);
+
+    return {A,B,C,D:Dv,E,M:Mv,N,S:Sv,O,K,P,L,Q,F,F2,F1,G,G2,G1,H,H2,H1,I,I2,I1,t,s,R:Rv,R2,R1,L2,L1};
+  }
+
+  // ======= CANVAS RENDER =======
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const bg = new Image();
+  bg.src = "Matrice-Vuota.webp";
+
+  let imageReady = false;
+
+  function draw(values){
+    const cw = canvas.width, ch = canvas.height;
+
+    // white background
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0,0,cw,ch);
+
+    if(imageReady){
+      // contain scale
+      const iw = bg.naturalWidth || 1, ih = bg.naturalHeight || 1;
+      const scale = Math.min(cw/iw, ch/ih);
+      const dw = iw*scale, dh = ih*scale;
+      const dx = (cw - dw)/2, dy = (ch - dh)/2;
+      ctx.drawImage(bg, dx, dy, dw, dh);
+    }
+
+    if(!values) return;
+
+    ctx.font = "900 34px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for(const key in POS){
+      const pos = POS[key];
+      const x = cw * (pos[0]/100);
+      const y = ch * (pos[1]/100);
+      const val = values[key];
+      if(val === undefined || val === null || val === "") continue;
+      ctx.fillText(String(val), x, y);
+    }
+  }
+
+  function update(){
+    const values = calcValues();
+    draw(values);
+    // abilita download quando c'è almeno una data completa
+    btn.disabled = !(imageReady && values);
+  }
+
+  bg.onload = () => {
+    imageReady = true;
+    hint.textContent = "";
+    draw(null);
+    update();
+  };
+
+  bg.onerror = () => {
+    imageReady = false;
+    hint.textContent = "⚠️ Non trovo Matrice-Vuota.webp nella stessa cartella del file HTML.";
+    draw(null);
+    btn.disabled = true;
+  };
+
+  input.addEventListener("keydown", (e)=>{
+    const key = e.key;
+
+    if(key >= "0" && key <= "9"){
+      e.preventDefault();
+      if(digits.length < 8){
+        digits += key;
+        render();
+        update();
+      }
+      return;
+    }
+
+    if(key === "Backspace"){
+      e.preventDefault();
+      digits = digits.slice(0, -1);
+      render();
+      update();
+      return;
+    }
+
+    if(key === "Tab") return;
+    e.preventDefault();
+  });
+
+  input.addEventListener("paste", (e)=>{
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData("text");
+    digits = (text || "").replace(/\D/g,"").slice(0,8);
+    render();
+    update();
+  });
+
+  // ======= DOWNLOAD PNG (robusto) =======
+  function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }
+
+  btn.addEventListener("click", ()=>{
+    try {
+      const dt = parseDigits();
+      const filename = dt ? `matrice-del-destino-${String(dt.D).padStart(2,"0")}-${String(dt.M).padStart(2,"0")}-${dt.Y}.png` : "matrice-del-destino.png";
+
+      if(canvas.toBlob){
+        canvas.toBlob((blob)=>{
+          if(!blob) {
+            // fallback
+            const dataUrl = canvas.toDataURL("image/png");
+            const a = document.createElement("a");
+            a.download = filename;
+            a.href = dataUrl;
+            a.click();
+            return;
+          }
+          downloadBlob(blob, filename);
+        }, "image/png");
+      } else {
+        const dataUrl = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.download = filename;
+        a.href = dataUrl;
+        a.click();
+      }
+    } catch(err) {
+      alert("Download non riuscito. Se stai usando Safari/iPhone, prova da Chrome o scarica dopo aver pubblicato su sito.");
+      console.error(err);
+    }
+  });
+
+  // init
+  input.value = "";
+  draw(null);
+</script>
+</body>
+</html>
